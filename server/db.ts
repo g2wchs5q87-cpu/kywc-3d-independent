@@ -1,15 +1,28 @@
 import { eq, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
+import { drizzle as drizzleSQLite } from "drizzle-orm/better-sqlite3";
+import Database from "better-sqlite3";
 import { InsertUser, users, albums, photos, InsertAlbum, InsertPhoto, passwordResetTokens, InsertPasswordResetToken } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
-let _db: ReturnType<typeof drizzle> | null = null;
+let _db: ReturnType<typeof drizzle> | ReturnType<typeof drizzleSQLite> | null = null;
 
 // Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
-      _db = drizzle(process.env.DATABASE_URL);
+      // Check if it's SQLite or MySQL
+      const isSQLite = process.env.DATABASE_URL.startsWith('file:') || process.env.DATABASE_URL.includes('sqlite');
+
+      if (isSQLite) {
+        // SQLite connection
+        const dbPath = process.env.DATABASE_URL.replace('file:', '');
+        const sqlite = new Database(dbPath);
+        _db = drizzleSQLite(sqlite);
+      } else {
+        // MySQL connection
+        _db = drizzle(process.env.DATABASE_URL);
+      }
     } catch (error) {
       console.warn("[Database] Failed to connect:", error);
       _db = null;

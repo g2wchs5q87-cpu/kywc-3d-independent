@@ -6,7 +6,7 @@ import { defineConfig } from "vite";
 
 const plugins = [react(), tailwindcss(), jsxLocPlugin()];
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins,
   resolve: {
     alias: {
@@ -19,7 +19,9 @@ export default defineConfig({
   root: path.resolve(import.meta.dirname, "client"),
   publicDir: path.resolve(import.meta.dirname, "client", "public"),
   build: {
-    outDir: path.resolve(import.meta.dirname, "dist/public"),
+    outDir: mode === 'demo'
+      ? path.resolve(import.meta.dirname, "demo-dist")
+      : path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
   },
   server: {
@@ -33,4 +35,8 @@ export default defineConfig({
       deny: ["**/.*"],
     },
   },
-});
+  define: {
+    // 在演示模式下定义一些常量
+    __DEMO_MODE__: mode === 'demo',
+  },
+}));

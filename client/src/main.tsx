@@ -7,12 +7,16 @@ import superjson from "superjson";
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import App from "./App";
+import AppDemo from "./App.demo";
 import { getLoginUrl } from "./const";
 import "./index.css";
 
 const queryClient = new QueryClient();
 
-// Initialize Firebase once
+// 检查是否为演示模式
+const isDemoMode = import.meta.env.MODE === 'demo' || import.meta.env.VITE_DEMO_MODE === 'true';
+
+// Initialize Firebase once (仅在非演示模式下)
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -28,12 +32,14 @@ const firebaseConfig = {
 let firebaseApp: ReturnType<typeof initializeApp> | null = null;
 let firebaseAuth: ReturnType<typeof getAuth> | null = null;
 
-try {
-  firebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
-  firebaseAuth = getAuth(firebaseApp);
-  console.log("[Firebase] Initialized successfully");
-} catch (error) {
-  console.error("[Firebase] Initialization failed:", error);
+if (!isDemoMode) {
+  try {
+    firebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
+    firebaseAuth = getAuth(firebaseApp);
+    console.log("[Firebase] Initialized successfully");
+  } catch (error) {
+    console.error("[Firebase] Initialization failed:", error);
+  }
 }
 
 const redirectToLoginIfUnauthorized = (error: unknown) => {
@@ -92,9 +98,13 @@ const trpcClient = trpc.createClient({
 });
 
 createRoot(document.getElementById("root")!).render(
-  <trpc.Provider client={trpcClient} queryClient={queryClient}>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
-  </trpc.Provider>
+  isDemoMode ? (
+    <AppDemo />
+  ) : (
+    <trpc.Provider client={trpcClient} queryClient={queryClient}>
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>
+    </trpc.Provider>
+  )
 );
