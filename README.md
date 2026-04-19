@@ -14,53 +14,58 @@ KYWC 3D班網的獨立版本，移除所有 Manus 系統依賴，可以在任何
 - 🎨 **現代化 UI** - 基於 React 和 Tailwind CSS
 - 📱 **響應式設計** - 支持桌面和移動設備
 
-## 🚀 快速開始
+## 🚀 快速开始
 
-### 環境要求
+### 本地开发
 
-- **Node.js**: v18 或更高版本
-- **npm/pnpm**: 包管理器
-- **MySQL/TiDB**: 數據庫
-- **Firebase**: 認證服務
-- **iDrive e2**: 文件存儲
+```bash
+# 克隆项目
+git clone https://github.com/your-username/kywc-3d-independent.git
+cd kywc-3d-independent
 
-### 安裝步驟
+# 安装依赖
+pnpm install
 
-1. **克隆項目**
+# 配置环境变量
+cp .env.example .env
+# 编辑 .env 文件，填入你的配置
+
+# 验证环境变量
+pnpm run check-env
+
+# 运行数据库迁移
+pnpm run db:push
+
+# 启动开发服务器
+pnpm dev
+```
+
+### 生产部署 (Railway)
+
+1. **准备生产配置**
    ```bash
-   git clone https://github.com/your-username/kywc-3d-independent.git
-   cd kywc-3d-independent
+   cp .env.production.example .env.production
+   # 编辑生产环境变量
    ```
 
-2. **安裝依賴**
+2. **推送到 GitHub**
    ```bash
-   pnpm install
+   git add .
+   git commit -m "Ready for production deployment"
+   git push
    ```
 
-3. **環境配置**
-   ```bash
-   cp .env.example .env
-   # 編輯 .env 文件，填入你的配置
-   ```
+3. **部署到 Railway**
+   - 访问 [railway.app](https://railway.app)
+   - 连接 GitHub 仓库
+   - 添加环境变量
+   - 自动部署
 
-4. **檢查環境變數**
-   ```bash
-   pnpm run check-env
-   ```
+4. **配置域名**
+   - 在 Railway 中添加自定义域名
+   - 配置 DNS 指向 Railway
 
-5. **數據庫設置**
-   ```bash
-   pnpm run db:push
-   ```
-
-6. **啟動開發服務器**
-   ```bash
-   pnpm dev
-   ```
-
-7. **訪問應用**
-   - 前端: http://localhost:5173
-   - 後端 API: http://localhost:3000
+详见 [生产部署指南](./PRODUCTION_DEPLOYMENT.md)
 
 ## 📋 環境變數
 
